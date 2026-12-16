@@ -9,6 +9,18 @@ builder.Services.AddDbContext<ExpenseDbContext>(options =>
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("AngularDev", policy =>
+        {
+            policy
+                .WithOrigins("http://localhost:4200")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+    }
+);
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -19,6 +31,7 @@ if (app.Environment.IsDevelopment())
     {
         options.SwaggerEndpoint("/openapi/v1.json", "Dev Expense Tracking API v1");
     });
+    app.UseCors("AngularDev");
 }
 
 app.UseHttpsRedirection();
