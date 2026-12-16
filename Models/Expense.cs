@@ -4,6 +4,7 @@ namespace DevExpenseTracker.Api.Models;
 
 public class Expense
 {
+    public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Provider  { get; set; }
     public ExpenseCategory Category  { get; set; }
