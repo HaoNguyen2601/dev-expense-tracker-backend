@@ -36,4 +36,17 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.MapGet("/api/expenses", async (ExpenseDbContext db) =>
+    await db.Expenses.ToListAsync());
+
+app.MapGet("/api/expenses/{id:int}", async (int id, ExpenseDbContext db) =>
+{
+    var expense = await db.Expenses.FindAsync(id);
+    
+    if (expense is null)
+        return Results.NotFound();
+    
+    return Results.Ok(expense);
+});
+    
 app.Run();
