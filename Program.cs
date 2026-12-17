@@ -60,5 +60,22 @@ app.MapPost("/api/expenses", async (ExpenseDbContext db, Expense expense) =>
 
     return Results.Created($"/api/expenses/{expense.Id}", expense);
 });
+
+app.MapPut("/api/expenses/{id:int}", async (int id, ExpenseDbContext db, Expense expense) =>
+{
+    var existingExpense = await db.Expenses.FindAsync(id);
+    if (existingExpense is null)
+        return Results.NotFound();
+    
+    var errors = expense.Validate().ToArray();
+    if (errors.Length > 0)
+        return Results.BadRequest(new { errors });
+    
+    expense.Id = id;
+    db.Entry(existingExpense).CurrentValues.SetValues(expense);
+    await db.SaveChangesAsync();
+    
+    return Results.NoContent();
+});
     
 app.Run();
