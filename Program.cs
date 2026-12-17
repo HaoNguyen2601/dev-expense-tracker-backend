@@ -77,5 +77,18 @@ app.MapPut("/api/expenses/{id:int}", async (int id, ExpenseDbContext db, Expense
     
     return Results.NoContent();
 });
+
+app.MapDelete("/api/expenses/{id:int}", async (int id, ExpenseDbContext db) =>
+{
+    var deletingExpense = await db.Expenses.FindAsync(id);
+    
+    if (deletingExpense is null)
+        return Results.NotFound();
+    
+    db.Expenses.Remove(deletingExpense);
+    await db.SaveChangesAsync();
+    
+    return Results.NoContent();
+});
     
 app.Run();
