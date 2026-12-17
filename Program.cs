@@ -1,4 +1,5 @@
 using DevExpenseTracker.Api.Data;
+using DevExpenseTracker.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,6 +48,17 @@ app.MapGet("/api/expenses/{id:int}", async (int id, ExpenseDbContext db) =>
         return Results.NotFound();
     
     return Results.Ok(expense);
+});
+
+app.MapPost("/api/expenses", async (ExpenseDbContext db, Expense expense) =>
+{
+    var errors = expense.Validate().ToArray();
+    if (errors.Length > 0)
+        return Results.BadRequest(new { errors });
+    db.Expenses.Add(expense);
+    await db.SaveChangesAsync();
+
+    return Results.Created($"/api/expenses/{expense.Id}", expense);
 });
     
 app.Run();
