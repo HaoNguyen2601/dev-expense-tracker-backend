@@ -90,5 +90,46 @@ app.MapDelete("/api/expenses/{id:int}", async (int id, ExpenseDbContext db) =>
     
     return Results.NoContent();
 });
+
+app.MapGet("/api/appSettings", async (ExpenseDbContext db) =>
+{
+    var appSettings = await db.AppSettings.FindAsync(1);
+    if (appSettings is null)
+        return Results.NotFound();
+    return Results.Ok(appSettings);
+});
+
+app.MapPut("/api/appSettings", async (ExpenseDbContext db, AppSettings appSettings) =>
+{
+    var currentAppSettings = await db.AppSettings.FindAsync(1);
+    if (currentAppSettings is null)
+        return Results.NotFound();
+    
+    var errors = appSettings.Validate().ToArray();
+    if (errors.Length > 0)
+        return Results.BadRequest(new { errors });
+    
+    currentAppSettings.MonthlyBudget = appSettings.MonthlyBudget;
+    currentAppSettings.Currency = appSettings.Currency.Trim().ToUpperInvariant();
+
+    await db.SaveChangesAsync();
+    return Results.NoContent();
+});
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ExpenseDbContext>();
+    await db.Database.MigrateAsync();
+    if (!await db.AppSettings.AnyAsync())
+    {
+        db.AppSettings.Add(new AppSettings
+        {
+            Id = 1,
+            MonthlyBudget = 0,
+            Currency = "VND"
+        });
+        await db.SaveChangesAsync();
+    }
+}
     
 app.Run();

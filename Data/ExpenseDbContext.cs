@@ -11,4 +11,5 @@ public class ExpenseDbContext : DbContext
     }
     
     public DbSet<Expense> Expenses => Set<Expense>();
+    public DbSet<AppSettings> AppSettings => Set<AppSettings>();
 }
